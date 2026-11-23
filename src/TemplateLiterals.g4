@@ -1,6 +1,7 @@
 lexer grammar TemplateLiterals;
 
-import LexerVariable;
+// نستورد فقط القواعد المشتركة التي تُعرّف التوكنات والمودات الأساسية (مثل DOUBLEQOAT, SINGLEQOAT, ID, الأرقام، إلخ)
+import LexerVariable, LexerRegex;
 
 tokens {
     INTERPOLATION_END,
@@ -8,90 +9,13 @@ tokens {
     UNTERMINATED_INTERPOLATION,
     UNTERMINATED_STRING,
     UNTERMINATED_COMMENT,
-    EXPR_NUMBER,
     INVALID_ESCAPE
 }
 
-@members {
-    private final java.util.Deque<Integer> braceStack =
-        new java.util.ArrayDeque<>();
-
-    private boolean regexAllowed = true;
-
-    private void updateRegexState(int tokenType) {
-        if (tokenType == EXPR_ID) {
-            String text = getText();
-            switch (text) {
-                case "return":
-                case "throw":
-                case "case":
-                case "delete":
-                case "void":
-                case "typeof":
-                case "new":
-                case "in":
-                case "instanceof":
-                case "yield":
-                case "await":
-                case "else":
-                case "do":
-                case "of":
-                    regexAllowed = true;
-                    return;
-                default:
-                    regexAllowed = false;
-                    return;
-            }
-        }
-
-        switch (tokenType) {
-            case EXPR_OPERATOR:
-            case EXPR_LPAREN:
-            case EXPR_LBRACKET:
-            case EXPR_LBRACE:
-            case INTERPOLATION_START:
-                regexAllowed = true;
-                break;
-
-            case EXPR_ID:
-            case EXPR_NUMBER:
-            case EXPR_STRING:
-            case EXPR_REGEX:
-            case EXPR_RPAREN:
-            case EXPR_RBRACKET:
-            case EXPR_RBRACE:
-            case TEMPLATE_END:
-                regexAllowed = false;
-                break;
-
-            default:
-                break;
-        }
-    }
-
-    @Override
-    public org.antlr.v4.runtime.Token emit() {
-        org.antlr.v4.runtime.Token token = super.emit();
-        updateRegexState(token.getType());
-        return token;
-    }
-}
 
 TEMPLATE_START
     : '`' -> pushMode(TEMPLATE_MODE)
 ;
-
-//DEFAULT_ID
-//    : ID_START ID_CONTINUE* -> type(EXPR_ID)
-//;
-
-DEFAULT_WS
-    : [ \t\r\n]+ -> skip
-;
-
-//DEFAULT_OTHER
-//    : . -> type(EXPR_OTHER)
-//;
 
 mode TEMPLATE_MODE;
 
@@ -100,12 +24,7 @@ TEMPLATE_END
 ;
 
 INTERPOLATION_START
-    : '${'
-      {
-          braceStack.push(0);
-          regexAllowed = true;
-      }
-      -> pushMode(EXPRESSION_MODE)
+    : '${' -> pushMode(EXPRESSION_MODE)
 ;
 
 TEMPLATE_INVALID_ESCAPE
@@ -113,10 +32,8 @@ TEMPLATE_INVALID_ESCAPE
           'u' (
                 '{' ~[0-9a-fA-F}] ~[}]* '}'?
               | ~[{0-9a-fA-F]
-
               | [0-9a-fA-F] (~[0-9a-fA-F] | [0-9a-fA-F] (~[0-9a-fA-F] | [0-9a-fA-F] ~[0-9a-fA-F]))
             )
-
         | 'x' (~[0-9a-fA-F] | [0-9a-fA-F] ~[0-9a-fA-F])
         | [1-9]
         | '0' [0-9]
@@ -129,14 +46,18 @@ TEMPLATE_TEXT
           '\\' (
                 ['"\\bfnrtv0`$\r\n]
               | '\r\n'
-              | 'x' HEX_DIGIT HEX_DIGIT
-              | 'u' HEX_DIGIT HEX_DIGIT HEX_DIGIT HEX_DIGIT
-              | 'u{' HEX_DIGITS '}'
+              | 'x' [0-9a-fA-F] [0-9a-fA-F]
+              | 'u' [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F]
+              | 'u{' [0-9a-fA-F] ('_'? [0-9a-fA-F])* '}'
               | ~[ux0-9'"\\bfnrtv`$\r\n]
           )
         | ~[`\\$]
-        | '$' {_input.LA(1) != '{'}?
+        | '$' ~[{`\\$]
       )+
+;
+
+TEMPLATE_DOLLAR_END
+    : '$' -> type(TEMPLATE_TEXT)
 ;
 
 TEMPLATE_EOF
@@ -146,231 +67,85 @@ TEMPLATE_EOF
 mode EXPRESSION_MODE;
 
 EXPR_TEMPLATE_START
-    : '`'
-      {
-          regexAllowed = true;
-      }
-      -> type(TEMPLATE_START), pushMode(TEMPLATE_MODE)
+    : '`' -> type(TEMPLATE_START), pushMode(TEMPLATE_MODE)
 ;
 
 EXPR_LBRACE
-    : '{'
-      {
-          if (!braceStack.isEmpty()) {
-              int depth = braceStack.pop();
-              braceStack.push(depth + 1);
-          }
-          regexAllowed = true;
-      }
+    : '{' -> type(LBRACE), pushMode(BRACE_MODE)
 ;
 
-EXPR_RBRACE
-    : '}'
-      {
-          if (!braceStack.isEmpty()) {
-              int depth = braceStack.peek();
-              if (depth == 0) {
-                  braceStack.pop();
-                  setType(INTERPOLATION_END);
-                  regexAllowed = false;
-                  popMode();
-              } else {
-                  braceStack.pop();
-                  braceStack.push(depth - 1);
-                  regexAllowed = false;
-              }
-          }
-      }
+EXPR_INTERPOLATION_END
+    : '}' -> type(INTERPOLATION_END), popMode
 ;
 
-EXPR_STRING
-    : '"' ( '\\' . | ~["\\\r\n] )* '"'
 
-    | '\'' ( '\\' . | ~['\\\r\n] )* '\''
+EXPR_DOUBLE_QUOTE_START : '"'  -> more, pushMode(DOUBLEQOAT) ;
+EXPR_SINGLE_QUOTE_START : '\'' -> more, pushMode(SINGLEQOAT) ;
+
+EXPR_UNTERM_DOUBLE_STR
+    : '"' ( '\\' . | ~["\\\r\n] )* ('\r'? '\n' | EOF) -> type(UNTERMINATED_STRING)
 ;
 
-EXPR_UNTERMINATED_DOUBLE_STRING
-    : '"' ( '\\' . | ~["\\\r\n] )* ('\r'? '\n' | EOF)
-      -> type(UNTERMINATED_STRING)
+EXPR_UNTERM_SINGLE_STR
+    : '\'' ( '\\' . | ~['\\\r\n] )* ('\r'? '\n' | EOF) -> type(UNTERMINATED_STRING)
 ;
 
-EXPR_UNTERMINATED_SINGLE_STRING
-    : '\'' ( '\\' . | ~['\\\r\n] )* ('\r'? '\n' | EOF)
-      -> type(UNTERMINATED_STRING)
-;
+EXPR_HASHBANG    : '#!' ~[\r\n]* -> skip ;
+EXPR_SL_COMMENT  : '//' ~[\r\n]* -> skip ;
+EXPR_ML_COMMENT  : '/*' .*? '*/' -> skip ;
+EXPR_UNTERM_COMM : '/*' ( ~[*] | '*' ~[/] )* '*'? EOF -> type(UNTERMINATED_COMMENT) ;
+EXPR_WS          : [ \t\u000B\f\u00A0\uFEFF\r\n\u2028\u2029]+ -> skip ;
 
-EXPR_SINGLE_LINE_COMMENT
-    : '//' ~[\r\n]* -> skip
-;
 
-EXPR_MULTI_LINE_COMMENT
-    : '/*' .*? '*/' -> skip
-;
+EXPR_REGEX         : REGEX_LITERAL -> type(REGEX_LITERAL) ;
+EXPR_BIGINT        : BIGINT -> type(BIGINT) ;
+EXPR_HEX_NUMBER    : HEX_NUMBER -> type(HEX_NUMBER) ;
+EXPR_OCTAL_NUMBER  : OCTAL_NUMBER -> type(OCTAL_NUMBER) ;
+EXPR_BINARY_NUMBER : BINARY_NUMBER -> type(BINARY_NUMBER) ;
+EXPR_FLOAT         : FLOAT -> type(FLOAT) ;
+EXPR_INTEGER       : INTEGER -> type(INTEGER) ;
 
-EXPR_UNTERMINATED_COMMENT
-    : '/*' ( ~[*] | '*' ~[/] )* '*'? EOF
-      -> type(UNTERMINATED_COMMENT)
-;
+EXPR_BOOLEAN_LIT   : 'true' | 'false' -> type(BOOLEAN_LIT) ;
+EXPR_NULL_LIT      : 'null' -> type(NULL_LIT) ;
+EXPR_UNDEF_LIT     : 'undefined' -> type(UNDEF_LIT) ;
+EXPR_ID            : IdentifierStart IdentifierPart* -> type(ID) ;
 
-EXPR_REGEX
-    : {regexAllowed}?
-      '/'
-      (
-          '\\' .
-
-        | '[' ('\\' . | ~']')* ']'
-        | ~[/\\\r\n]
-      )+
-      '/'
-      [a-zA-Z]*
-;
-
-EXPR_HEX_NUMBER
-    : '0' [xX] HEX_DIGITS 'n'?
-      -> type(EXPR_NUMBER)
-;
-
-EXPR_BINARY_NUMBER
-    : '0' [bB] BIN_DIGITS 'n'?
-      -> type(EXPR_NUMBER)
-;
-
-EXPR_OCTAL_NUMBER
-    : '0' [oO] OCT_DIGITS 'n'?
-      -> type(EXPR_NUMBER)
-;
-
-EXPR_DECIMAL_BIGINT
-    : DEC_DIGITS 'n'
-      -> type(EXPR_NUMBER)
-;
-
-EXPR_DECIMAL_NUMBER
-    : (
-          DEC_DIGITS ('.' DEC_DIGITS?)?
-        | '.' DEC_DIGITS
-      )
-      ([eE] [+-]? DEC_DIGITS)?
-      -> type(EXPR_NUMBER)
-;
-
-fragment DEC_DIGITS
-    : [0-9] ('_'? [0-9])*
-;
-
-fragment HEX_DIGITS
-    : HEX_DIGIT ('_'? HEX_DIGIT)*
-;
-
-fragment HEX_DIGIT
-    : [0-9a-fA-F]
-;
-
-fragment BIN_DIGITS
-    : [01] ('_'? [01])*
-;
-
-fragment OCT_DIGITS
-    : [0-7] ('_'? [0-7])*
-;
-
-EXPR_ID
-    : ID_START ID_CONTINUE*
-;
-
-fragment ID_START
-    : [\p{L}\p{Nl}_$]
-    | '\\u' HEX_DIGIT HEX_DIGIT HEX_DIGIT HEX_DIGIT
-    | '\\u{' HEX_DIGITS '}'
-;
-
-fragment ID_CONTINUE
-    : [\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}_$\u200C\u200D]
-    | '\\u' HEX_DIGIT HEX_DIGIT HEX_DIGIT HEX_DIGIT
-    | '\\u{' HEX_DIGITS '}'
-;
-
-EXPR_OPERATOR
-    : '>>>='
-    | '==='
-    | '!=='
-    | '>>>'
-    | '**='
-    | '<<='
-    | '>>='
-    | '&&='
-
-    | '||='
-    | '??='
-    | '=='
-    | '!='
-    | '<='
-    | '>='
-    | '&&'
-
-    | '||'
-    | '??'
-    | '++'
-    | '--'
-    | '=>'
-    | '**'
-    | '+='
-    | '-='
-    | '*='
-    | '/='
-    | '%='
-    | '&='
-
-    | '|='
-    | '^='
-    | '<<'
-    | '>>'
-    | '?.'
-    | '+'
-    | '-'
-    | '*'
-    | '/'
-    | '%'
-    | '='
-    | '<'
-    | '>'
-    | '!'
-    | '?'
-    | ':'
-    | '.'
-    | ','
-    | '&'
-
-    | '|'
-    | '^'
-    | '~'
-    | ';'
-;
-
-EXPR_LPAREN
-    : '('
-;
-
-EXPR_RPAREN
-    : ')'
-;
-
-EXPR_LBRACKET
-    : '['
-;
-
-EXPR_RBRACKET
-    : ']'
-;
-
-EXPR_WS
-    : [ \t\r\n]+ -> skip
-;
-
-EXPR_OTHER
-    : .
-;
+EXPR_LPAREN        : '(' -> type(LPAREN) ;
+EXPR_RPAREN        : ')' -> type(RPAREN) ;
+EXPR_LBRACK        : '[' -> type(LBRACK) ;
+EXPR_RBRACK        : ']' -> type(RBRACK) ;
+EXPR_SEMI          : ';' -> type(SEMI) ;
+EXPR_COMMA         : ',' -> type(COMMA) ;
+EXPR_DOT           : '.' -> type(DOT) ;
+EXPR_QUESTION      : '?' -> type(QUESTION) ;
+EXPR_COLON         : ':' -> type(COLON) ;
 
 EXPR_EOF
     : EOF -> type(UNTERMINATED_INTERPOLATION)
 ;
+
+
+mode BRACE_MODE;
+
+BRACE_TEMPLATE_START : '`' -> type(TEMPLATE_START), pushMode(TEMPLATE_MODE) ;
+BRACE_LBRACE         : '{' -> type(LBRACE), pushMode(BRACE_MODE) ;
+BRACE_RBRACE         : '}' -> type(RBRACE), popMode ;
+
+BRACE_DOUBLE_QUOTE   : '"'  -> more, pushMode(DOUBLEQOAT) ;
+BRACE_SINGLE_QUOTE   : '\'' -> more, pushMode(SINGLEQOAT) ;
+BRACE_UNTERM_DSTR    : '"' ( '\\' . | ~["\\\r\n] )* ('\r'? '\n' | EOF) -> type(UNTERMINATED_STRING) ;
+BRACE_UNTERM_SSTR    : '\'' ( '\\' . | ~['\\\r\n] )* ('\r'? '\n' | EOF) -> type(UNTERMINATED_STRING) ;
+
+BRACE_HASHBANG       : '#!' ~[\r\n]* -> skip ;
+BRACE_SL_COMMENT     : '//' ~[\r\n]* -> skip ;
+BRACE_ML_COMMENT     : '/*' .*? '*/' -> skip ;
+BRACE_UNTERM_COMM    : '/*' ( ~[*] | '*' ~[/] )* '*'? EOF -> type(UNTERMINATED_COMMENT) ;
+BRACE_WS             : [ \t\u000B\f\u00A0\uFEFF\r\n\u2028\u2029]+ -> skip ;
+
+BRACE_REGEX          : REGEX_LITERAL -> type(REGEX_LITERAL) ;
+BRACE_BIGINT         : BIGINT -> type(BIGINT) ;
+BRACE_HEX_NUMBER     : HEX_NUMBER -> type(HEX_NUMBER) ;
+BRACE_OCTAL_NUMBER   : OCTAL_NUMBER -> type(OCTAL_NUMBER) ;
+BRACE_BINARY_NUMBER  : BINARY_NUMBER -> type(BINARY_NUMBER) ;
+BRACE_FLOAT          : FLOAT -> type(FLOAT) ;
+BRACE_INTEGER        : INTEGER -> type(INTEGER) ;
