@@ -1,8 +1,8 @@
 <component name="libraryTable">
-  <library name="antlr.antlr4.runtime" type="repository">
-    <properties maven-id="org.antlr:antlr4-runtime:4.13.2" />
+  <library name="lib">
     <CLASSES>
       <root url="jar://$PROJECT_DIR$/lib/antlr4-runtime-4.13.2.jar!/" />
+      <root url="jar://$PROJECT_DIR$/lib/antlr4-4.13.2-complete.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES />

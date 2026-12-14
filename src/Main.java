@@ -1,20 +1,13 @@
-import gen.TemplateLiterals;
+import gen.MyLexer;
 import org.antlr.v4.runtime.*;
 
 public class Main {
-    public static void main(String[] args) {
-        // نص تجريبي يجمع: كلمة محجوزة + متغير + نص عادي + Template Literal
-        String code = "const user = \"Ali\"; `Hello ${user} ${10 + 20}`;";
-
-        CharStream input = CharStreams.fromString(code);
-        TemplateLiterals lexer = new TemplateLiterals(input);
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
-        tokens.fill();
-
-        for (Token token : tokens.getTokens()) {
-            if (token.getType() == Token.EOF) break;
-            String tokenName = lexer.getVocabulary().getSymbolicName(token.getType());
-            System.out.printf("Token: %-18s | Text: %s%n", tokenName, token.getText());
+    public static void main(String[] args) throws Exception {
+        String file = args.length > 0 ? args[0] : "src/input.js";
+        MyLexer lexer = new MyLexer(CharStreams.fromFileName(file));
+        for (Token t = lexer.nextToken(); t.getType() != Token.EOF; t = lexer.nextToken()) {
+            System.out.println(t.getLine() + ":" + t.getCharPositionInLine() + "\t"
+                    + lexer.getVocabulary().getSymbolicName(t.getType()) + "\t" + t.getText());
         }
     }
 }

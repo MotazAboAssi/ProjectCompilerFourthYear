@@ -1,175 +1,189 @@
 lexer grammar LexerKeyword;
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 1.  RESERVED KEYWORDS
+//     Listed before ID so equal-length matches prefer the keyword.
+// ═══════════════════════════════════════════════════════════════════════════
+VAR        : 'var'        ;
+LET        : 'let'        ;   // contextual in sloppy mode; lexed as keyword
+CONST      : 'const'      ;
+FUNCTION   : 'function'   ;
+RETURN     : 'return'     ;
 
-// 1. RESERVED KEYWORDS
-VAR       : 'var';
-LET       : 'let';
-CONST     : 'const';
-FUNCTION  : 'function';
-RETURN    : 'return';
+IF         : 'if'         ;
+ELSE       : 'else'       ;
+SWITCH     : 'switch'     ;
+CASE       : 'case'       ;
+DEFAULT    : 'default'    ;
+BREAK      : 'break'      ;
+CONTINUE   : 'continue'   ;
 
-IF        : 'if';
-ELSE      : 'else';
-SWITCH    : 'switch';
-CASE      : 'case';
-DEFAULT   : 'default';
-BREAK     : 'break';
-CONTINUE  : 'continue';
+FOR        : 'for'        ;
+WHILE      : 'while'      ;
+DO         : 'do'         ;
 
-FOR       : 'for';
-WHILE     : 'while';
-DO        : 'do';
+TRY        : 'try'        ;
+CATCH      : 'catch'      ;
+FINALLY    : 'finally'    ;
+THROW      : 'throw'      ;
 
-TRY       : 'try';
-CATCH     : 'catch';
-FINALLY   : 'finally';
-THROW     : 'throw';
+CLASS      : 'class'      ;
+EXTENDS    : 'extends'    ;
+SUPER      : 'super'      ;
+NEW        : 'new'        ;
+THIS       : 'this'       ;
+TYPEOF     : 'typeof'     ;
+INSTANCEOF : 'instanceof' ;
+VOID       : 'void'       ;
+DELETE     : 'delete'     ;
 
-CLASS     : 'class';
-EXTENDS   : 'extends';
-SUPER     : 'super';
-NEW       : 'new';
-THIS      : 'this';
-TYPEOF    : 'typeof';
-INSTANCEOF: 'instanceof';
-VOID      : 'void';
-DELETE    : 'delete';
+ASYNC      : 'async'      ;  // contextual keyword
+AWAIT      : 'await'      ;  // contextual keyword
+YIELD      : 'yield'      ;  // contextual keyword
 
-ASYNC     : 'async';
-AWAIT     : 'await';
-YIELD     : 'yield';
+DEBUGGER   : 'debugger'   ;
+EXPORT     : 'export'     ;
+IMPORT     : 'import'     ;
+IN         : 'in'         ;
+OF         : 'of'         ;  // contextual keyword (for..of)
+WITH       : 'with'       ;
+STATIC     : 'static'     ;  // contextual keyword
 
-DEBUGGER : 'debugger' ;
-EXPORT : 'export' ;
-IMPORT : 'import' ;
-IN : 'in' ;
-WITH : 'with' ;
-STATIC : 'static' ;
+// Future reserved words (fixed spelling from original)
+ENUM       : 'enum'       ;
+IMPLEMENTS : 'implements' ;  // was IMPLEMENT (typo fixed)
+INTERFACE  : 'interface'  ;
+PACKAGE    : 'package'    ;
+PRIVATE    : 'private'    ;
+PROTECTED  : 'protected'  ;  // was PROTECT (typo fixed)
+PUBLIC     : 'public'     ;
 
-// Future reserved words
-ENUM : 'enum' ;
-IMPLEMENT : 'implements' ;
-INTERFACE : 'interface' ;
-PACKAGE : 'package';
-PRIVATE : 'private' ;
-PROTECT : 'protected' ;
-PUBLIC : 'public';
+// ═══════════════════════════════════════════════════════════════════════════
+// 2.  BOOLEAN AND SPECIAL LITERALS
+// ═══════════════════════════════════════════════════════════════════════════
+BOOLEAN_LIT : 'true' | 'false' ;
+NULL_LIT    : 'null'            ;
 
-// Future reserved words in older standards
-ABSTRACT : 'abstract' ;
-BOOLEAN : 'boolean';
-BYTE : 'byte';
-CHAR : 'char';
-DOUBLE : 'double';
-FINAL  : 'final';
-FLOAT : 'float';
-GOTO : 'goto';
-INT : 'int';
-LONG : 'long';
-NATIVE : 'native';
-SHORT : 'short';
-SYNCHRNIZED : 'synchronized';
-THROWS : 'throws';
-TRANSIENT : 'transient';
-VOLATILE : 'volatile' ;
+// ═══════════════════════════════════════════════════════════════════════════
+// 3.  OPERATORS
+//     Longer alternatives are listed first within each group so ANTLR's
+//     longest-match rule selects the correct token automatically.
+// ═══════════════════════════════════════════════════════════════════════════
 
-// Identifiers with special meanings
-GET : 'get' ;
-OF : 'of' ;
-SET : 'set' ;
-ARGUMENTS : 'arguments' ;
-FROM : 'from';
-AS : 'as' ;
+// --- Equality ---------------------------------------------------------------
+STRICT_EQ     : '===' ;   // 3 chars before 2-char EQ
+STRICT_NOT_EQ : '!==' ;
+EQ            : '=='  ;
+NOT_EQ        : '!='  ;
 
+// --- Bitwise shift ----------------------------------------------------------
+URSHIFT_ASSIGN : '>>>=' ;  // 4 chars (longest)
+URSHIFT        : '>>>'  ;  // 3 chars
+RSHIFT_ASSIGN  : '>>='  ;  // 3 chars
+RSHIFT         : '>>'   ;  // 2 chars
+LSHIFT_ASSIGN  : '<<='  ;
+LSHIFT         : '<<'   ;
 
-// 3. BOOLEANS & SPECIAL LITERALS
-BOOLEAN_LIT : 'true' | 'false';
-NULL_LIT  : 'null';
-UNDEF_LIT : 'undefined';
+// --- Comparison -------------------------------------------------------------
+LTE : '<=' ;
+GTE : '>=' ;
+LT  : '<'  ;
+GT  : '>'  ;
 
+// --- Exponentiation ---------------------------------------------------------
+EXP_ASSIGN : '**=' ;   // 3 chars before 2-char EXP
+EXP        : '**'  ;
 
+// --- Compound assignment ----------------------------------------------------
+MUL_ASSIGN : '*='  ;
+DIV_ASSIGN : '/='  ;
+MOD_ASSIGN : '%='  ;
+ADD_ASSIGN : '+='  ;
+SUB_ASSIGN : '-='  ;
 
-// 5. OPERATORS
-ASSIGN        : '=';
-ADD           : '+';
-SUB           : '-';
-MUL           : '*';
-DIV           : '/';
-MOD           : '%';
-EXP           : '**';
-INC           : '++';
-DEC           : '--';
+// --- Bitwise compound assignment --------------------------------------------
+BIT_AND_ASSIGN : '&='  ;
+BIT_OR_ASSIGN  : '|='  ;
+BIT_XOR_ASSIGN : '^='  ;
 
-EQ            : '==';
-STRICT_EQ     : '===';
-NOT_EQ        : '!=';
-STRICT_NOT_EQ : '!==';
-LT            : '<';
-GT            : '>';
-LTE           : '<=';
-GTE           : '>=';
+// --- Logical compound assignment (ES2021) -----------------------------------
+NULLISH_ASSIGN : '??=' ;   // 3 chars before 2-char NULLISH
+AND_ASSIGN     : '&&=' ;   // 3 chars before 2-char AND
+OR_ASSIGN      : '||=' ;   // 3 chars before 2-char OR
 
-AND           : '&&';
-OR            : '||';
-NOT           : '!';
+// --- Increment / decrement --------------------------------------------------
+INC : '++' ;
+DEC : '--' ;
 
-BIT_AND       : '&';
-BIT_OR        : '|';
-BIT_XOR       : '^';
-BIT_NOT       : '~';
-LSHIFT        : '<<';
-RSHIFT        : '>>';
-URSHIFT       : '>>>';
+// --- Logical ----------------------------------------------------------------
+AND     : '&&' ;
+OR      : '||' ;
+NULLISH : '??' ;
 
-ADD_ASSIGN    : '+=';
-SUB_ASSIGN    : '-=';
-MUL_ASSIGN    : '*=';
-DIV_ASSIGN    : '/=';
-EXP_ASSIGN    : '**=';
+// --- Special punctuator-like operators --------------------------------------
+ARROW  : '=>'  ;
+SPREAD : '...' ;   // 3 dots; beats lone DOT by length
 
-ARROW         : '=>';
-NULLISH       : '??';
-OPTIONAL_CHAIN: '?.';
-SPREAD        : '...';
+// --- OPTIONAL_CHAIN ('?.') is intentionally NOT defined here ---------------
+// A pure grammar cannot distinguish  a?.b  from  a?.5  without a semantic
+// predicate.  The two characters '?' + '.' are emitted as QUESTION + DOT;
+// the parser grammar recognises optional chaining from that pair.
 
-NULLISH_ASSIGN   : '??=';
-AND_ASSIGN       : '&&=';
-OR_ASSIGN        : '||=';
-BIT_AND_ASSIGN   : '&=';
-BIT_OR_ASSIGN    : '|=';
-BIT_XOR_ASSIGN   : '^=';
-LSHIFT_ASSIGN    : '<<=';
-RSHIFT_ASSIGN    : '>>=';
-URSHIFT_ASSIGN   : '>>>=';
+// --- Arithmetic -------------------------------------------------------------
+ADD : '+' ;
+SUB : '-' ;
+MUL : '*' ;
+DIV : '/' ;   // also the start of a comment; handled by comment rules
+MOD : '%' ;
 
+// --- Bitwise ----------------------------------------------------------------
+BIT_AND : '&' ;
+BIT_OR  : '|' ;
+BIT_XOR : '^' ;
+BIT_NOT : '~' ;
 
+// --- Logical NOT ------------------------------------------------------------
+NOT : '!' ;
 
-// 6. PUNCTUATION & DELIMITERS
-SEMI          : ';';
-COMMA         : ',';
-DOT           : '.';
-QUESTION      : '?';
-COLON         : ':';
+// --- Assignment -------------------------------------------------------------
+ASSIGN : '=' ;
 
-LPAREN        : '(';
-RPAREN        : ')';
-LBRACE        : '{';
-RBRACE        : '}';
-LBRACK        : '[';
-RBRACK        : ']';
+// ═══════════════════════════════════════════════════════════════════════════
+// 4.  PUNCTUATION / DELIMITERS
+//     LBRACE '{' and RBRACE '}' live in LexerTemplate so they can carry
+//     the pushMode / popMode actions needed for template literal nesting.
+// ═══════════════════════════════════════════════════════════════════════════
+SEMI     : ';' ;
+COMMA    : ',' ;
+DOT      : '.' ;
+QUESTION : '?' ;
+COLON    : ':' ;
+LPAREN   : '(' ;
+RPAREN   : ')' ;
+LBRACK   : '[' ;
+RBRACK   : ']' ;
 
-
-// 4. IDENTIFIERS
+// ═══════════════════════════════════════════════════════════════════════════
+// 5.  IDENTIFIERS
+//     Because keywords are listed above, any name matched by both a keyword
+//     rule and ID on the SAME number of characters uses the keyword (first
+//     rule wins).  For longer strings (e.g. 'variable' vs 'var'), longest
+//     match picks ID correctly.
+//
+//     Unicode: IdentifierStart includes any Unicode letter or letter-number
+//     (e.g. Arabic, Cyrillic, CJK).  IdentifierPart additionally allows
+//     Unicode decimal digits, combining marks, and connector punctuation.
+// ═══════════════════════════════════════════════════════════════════════════
 ID : IdentifierStart IdentifierPart* ;
 
 fragment IdentifierStart
-    : [a-zA-Z_$]
-    | '\\' [uU] [0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]
-    | '\\' [uU] '{' [0-9a-fA-F]+ '}'
+    : [\p{L}\p{Nl}_$]                                      // any Unicode letter, '_' or '$'
+    | '\\' 'u' [0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]  // \uXXXX escape
+    | '\\' 'u' '{' [0-9a-fA-F]+ '}'                       // \u{X…} escape
     ;
 
 fragment IdentifierPart
-    : [a-zA-Z0-9_$]
-     | '\\' [uU] [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F]
-     | '\\' [uU] '{' [0-9a-fA-F]+ '}'
+    : [\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}$]             // letters, digits, marks, '_' (Pc), '$'
+    | '\\' 'u' [0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]
+    | '\\' 'u' '{' [0-9a-fA-F]+ '}'
     ;
