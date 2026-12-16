@@ -1,0 +1,236 @@
+Program
+├─ var
+│  ├─ a
+│  │  └─ 5
+│  └─ b
+│     └─ 2
+├─ /
+│  ├─ a
+│  └─ b
+├─ /
+│  ├─ a
+│  └─ b
+├─ a
+├─ +
+│  ├─ a
+│  └─ 7
+├─ Assign x
+│  └─ Assign >>>= a
+│     └─ 2
+├─ Assign x
+│  └─ >>>
+│     ├─ a
+│     └─ 2
+├─ Assign x
+│  └─ >>
+│     ├─ a
+│     └─ 2
+├─ var
+│  └─ s8
+│     └─ 'tab\there\nnewline'
+├─ var
+│  └─ m1
+│     └─ "first line \⏎second line"
+├─ var
+│  └─ m2
+│     └─ "first line \ \n \t \⏎second line"
+├─ var
+│  └─ m3
+│     └─ "first line \ \n \t \\\⏎second line"
+├─ var
+│  └─ s9
+│     └─ Template
+│        └─ Text ‹tab⏎    \there\nnewline›
+├─ var
+│  └─ g
+│     └─ Template
+│        ├─ Text ‹مرحباً، ›
+│        ├─ Interpolation
+│        │  └─ name
+│        └─ Text ‹›
+├─ const
+│  └─ common
+│     └─ Call setA.intersection
+│        └─ setB
+├─ Function* numbers
+│  ├─ Parameters
+│  └─ Block
+│     ├─ Yield
+│     │  └─ 1
+│     ├─ Yield
+│     │  └─ 2
+│     ├─ Yield
+│     │  └─ 3
+│     └─ Yield
+│        └─ 4
+├─ const
+│  └─ firstTwo
+│     └─ Call
+│        └─ Callee
+│           └─ Member .toArray
+│              └─ Call
+│                 ├─ Callee
+│                 │  └─ Member .take
+│                 │     └─ Call numbers
+│                 └─ 2
+├─ const
+│  └─ add
+│     └─ Arrow =>
+│        ├─ Parameters
+│        │  ├─ a
+│        │  └─ b
+│        └─ +
+│           ├─ +
+│           │  ├─ a
+│           │  └─ 10
+│           └─ b
+├─ Assign x
+│  └─ Regex /ab+c/gi
+├─ Assign a
+│  └─ /
+│     ├─ b
+│     └─ d
+├─ Assign a
+│  └─ b
+├─ Assign s
+│  └─ "//"
+├─ Assign t
+│  └─ '/*'
+├─ Assign u
+│  └─ "*/"
+├─ Assign s
+│  └─ "a/*b*/c"
+├─ Assign x
+│  └─ /
+│     ├─ /
+│     │  ├─ 1
+│     │  └─ 2
+│     └─ 3
+├─ Assign x
+│  └─ /
+│     ├─ Postfix ++
+│     │  └─ a
+│     └─ 2
+├─ Assign x
+│  └─ /
+│     ├─ /
+│     │  ├─ a
+│     │  └─ 2
+│     └─ 3
+├─ Assign y
+│  └─ Call s.replace
+│     ├─ Regex /x/g
+│     └─ "y"
+├─ var
+│  └─ t1
+│     └─ Template
+│        ├─ Text ‹a ›
+│        ├─ Interpolation
+│        │  └─ "}"
+│        └─ Text ‹ b›
+├─ var
+│  └─ t2
+│     └─ Template
+│        ├─ Text ‹a ›
+│        ├─ Interpolation
+│        │  └─ Template
+│        │     └─ Text ‹}›
+│        └─ Text ‹ b›
+├─ var
+│  └─ t3
+│     └─ Template
+│        ├─ Text ‹v: ›
+│        ├─ Interpolation
+│        │  └─ Member .b
+│        │     └─ Member .a
+│        │        └─ Object
+│        │           └─ Property a
+│        │              └─ Object
+│        │                 └─ Property b
+│        │                    └─ 1
+│        └─ Text ‹ !›
+├─ var
+│  └─ t4
+│     └─ Template
+│        └─ Text ‹$›
+├─ var
+│  └─ t5
+│     └─ Template
+│        ├─ Text ‹$›
+│        ├─ Interpolation
+│        │  └─ a
+│        └─ Text ‹›
+├─ var
+│  └─ t6
+│     └─ Template
+│        └─ Text ‹\${a}›
+├─ var
+│  └─ e1
+│     └─ "\x41 \u0041 \u{1F600} \q"
+├─ var
+│  └─ t7
+│     └─ Template
+│        ├─ Text ‹1 ›
+│        ├─ Interpolation
+│        │  └─ Template
+│        │     ├─ Text ‹2 ›
+│        │     ├─ Interpolation
+│        │     │  └─ Template
+│        │     │     ├─ Text ‹3 ›
+│        │     │     ├─ Interpolation
+│        │     │     │  └─ x
+│        │     │     └─ Text ‹›
+│        │     └─ Text ‹›
+│        └─ Text ‹ end›
+├─ var
+│  ├─ z1
+│  │  └─ ''
+│  ├─ z2
+│  │  └─ ""
+│  └─ z3
+│     └─ Template
+│        └─ Text ‹›
+├─ Assign x
+│  └─ Optional chain
+│     └─ Member ?.b
+│        └─ a
+├─ Assign x
+│  └─ Conditional ?:
+│     ├─ Test
+│     │  └─ a
+│     ├─ Then
+│     │  └─ .5
+│     └─ Else
+│        └─ 1
+├─ Assign x
+│  └─ Conditional ?:
+│     ├─ Test
+│     │  └─ a
+│     ├─ Then
+│     │  └─ .5
+│     └─ Else
+│        └─ 1
+├─ Assign x
+│  └─ Call
+│     └─ Callee
+│        └─ Member .toString
+│           └─ 1.
+├─ Assign x
+│  └─ Call
+│     └─ Callee
+│        └─ Member .toFixed
+│           └─ 1.5
+├─ Assign x
+│  └─ Array
+│     ├─ 42
+│     ├─ 3.14
+│     ├─ .5
+│     ├─ 5.
+│     ├─ 0xFF
+│     ├─ 123n
+│     ├─ 1e3
+│     └─ 1E-3
+└─ Assign x
+   └─ +
+      ├─ 1_000_000
+      └─ 1_0.0_1
